@@ -1,0 +1,330 @@
+{% load thumbnail %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Слайдер</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Slick Slider CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css">
+    <!-- Lightbox2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightbox2@2.11.4/dist/css/lightbox.min.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #0d6efd;
+            --accent-light: #3d8bfd;
+            --bg: #fdfdfd;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+        }
+
+        /* Header */
+        .site-header {
+            background-color: var(--dark);
+            padding: 18px 0;
+        }
+        .site-header .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+        .site-header .brand span { color: var(--accent-light); }
+
+        /* Hero */
+        .hero-section {
+            background: linear-gradient(135deg, var(--dark) 0%, #2c3e50 100%);
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+        .hero-section h1 {
+            color: #fff;
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .hero-section p { color: rgba(255,255,255,0.65); font-size: 1.1rem; }
+
+        /* Slider Section */
+        .slider-section { padding: 50px 0 60px; }
+
+        /* Main Big Slider */
+        .slider-main { margin-bottom: 14px; }
+        .slider-main .slick-slide { outline: none; }
+
+        .slider-main-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #000;
+            cursor: pointer;
+        }
+        .slider-main-item img {
+            width: 100%;
+            height: 520px;
+            object-fit: cover;
+            display: block;
+            border-radius: 12px;
+            transition: opacity 0.3s;
+        }
+        .slider-main-item:hover img { opacity: 0.88; }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.65));
+            color: #fff;
+            padding: 30px 24px 20px;
+            border-radius: 0 0 12px 12px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .slider-main-item .fullscreen-hint {
+            position: absolute;
+            top: 14px; right: 16px;
+            background: rgba(0,0,0,0.45);
+            color: #fff;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .slider-main-item:hover .fullscreen-hint { opacity: 1; }
+
+        .slider-main .slick-prev,
+        .slider-main .slick-next { z-index: 10; width: 46px; height: 46px; }
+        .slider-main .slick-prev { left: 16px; }
+        .slider-main .slick-next { right: 16px; }
+        .slider-main .slick-prev:before,
+        .slider-main .slick-next:before {
+            font-size: 36px;
+            color: rgba(255,255,255,0.85);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Thumbnail Nav Slider */
+        .slider-nav { margin: 0 -5px; }
+        .slider-nav .slick-slide { padding: 0 5px; outline: none; }
+
+        .slider-nav-item {
+            cursor: pointer;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 3px solid transparent;
+            transition: border-color 0.25s;
+        }
+        .slider-nav-item img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            display: block;
+            border-radius: 6px;
+        }
+        .slider-nav .slick-current .slider-nav-item { border-color: var(--accent-light); }
+
+        /* Empty state */
+        .slider-empty {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+        .slider-empty svg { width: 72px; height: 72px; margin-bottom: 16px; opacity: 0.3; }
+
+        /* Footer */
+        .site-footer {
+            background-color: var(--dark);
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            padding: 22px 0;
+            font-size: 0.88rem;
+        }
+
+        @media (max-width: 768px) {
+            .slider-main-item img { height: 260px; }
+            .hero-section h1 { font-size: 1.6rem; }
+            .slider-nav-item img { height: 56px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+    <div class="container">
+        <a href="/" class="brand">Photo<span>Slider</span></a>
+    </div>
+</header>
+
+<!-- Hero -->
+<section class="hero-section">
+    <div class="container">
+        <h1>Фотогалерея</h1>
+        <p>Нажмите на фото для просмотра в полноэкранном режиме</p>
+    </div>
+</section>
+
+<!-- Slider Section -->
+<section class="slider-section">
+    <div class="container">
+
+        {% if slides %}
+
+        <!-- Main Slider -->
+        <div class="slider-main">
+            {% for slide in slides %}
+            <div>
+                <div class="slider-main-item" data-index="{{ forloop.counter0 }}">
+                    {% if slide.image %}
+                        {% thumbnail slide.image "1200x600" crop="smart" as large_thumb %}
+                        <img src="{{ large_thumb.url }}"
+                             alt="{{ slide.title }}"
+                             loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                    {% else %}
+                        <img src="https://placehold.co/1200x600/1b1b2f/ffffff?text={{ slide.title|urlencode }}"
+                             alt="{{ slide.title }}">
+                    {% endif %}
+                    <span class="fullscreen-hint">&#x26F6; полный экран</span>
+                    {% if slide.title %}
+                        <div class="slide-caption">{{ slide.title }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Thumbnail Nav -->
+        <div class="slider-nav">
+            {% for slide in slides %}
+            <div>
+                <div class="slider-nav-item">
+                    {% if slide.image %}
+                        {% thumbnail slide.image "200x100" crop="smart" as nav_thumb %}
+                        <img src="{{ nav_thumb.url }}" alt="{{ slide.title }}">
+                    {% else %}
+                        <img src="https://placehold.co/200x100/2c3e50/ffffff?text={{ forloop.counter }}"
+                             alt="{{ slide.title }}">
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Hidden Lightbox Anchors -->
+        <div id="lightbox-links" style="display:none;">
+            {% for slide in slides %}
+            {% if slide.image %}
+            <a href="{{ slide.image.url }}"
+               data-lightbox="slider-gallery"
+               data-title="{{ slide.title }}"
+               id="lb-link-{{ forloop.counter0 }}">{{ slide.title }}</a>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        {% else %}
+
+        <div class="slider-empty">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <h5>Слайды ещё не добавлены</h5>
+            <p>Добавьте фотографии через <a href="/admin/slider/slideritem/">панель администратора</a></p>
+        </div>
+
+        {% endif %}
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+    <div class="container">
+        &copy; 2026 PhotoSlider.
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightbox2@2.11.4/dist/js/lightbox.min.js"></script>
+
+<script>
+$(document).ready(function () {
+
+    {% if slides %}
+
+    // Slick Slider Syncing
+    var $main = $('.slider-main');
+    var $nav  = $('.slider-nav');
+
+    $main.slick({
+        slidesToShow: 1,
+        slidesToScroll: 1,
+        arrows: true,
+        fade: true,
+        asNavFor: '.slider-nav',
+        speed: 400,
+        cssEase: 'ease-in-out',
+    });
+
+    $nav.slick({
+        slidesToShow: 5,
+        slidesToScroll: 1,
+        asNavFor: '.slider-main',
+        dots: false,
+        arrows: false,
+        focusOnSelect: true,
+        responsive: [
+            { breakpoint: 992, settings: { slidesToShow: 4 } },
+            { breakpoint: 768, settings: { slidesToShow: 3 } },
+            { breakpoint: 480, settings: { slidesToShow: 2 } },
+        ],
+    });
+
+    // Lightbox Options
+    lightbox.option({
+        resizeDuration: 200,
+        wrapAround: true,
+        albumLabel: 'Фото %1 из %2',
+        fadeDuration: 300,
+    });
+
+    // Click on main slide to open lightbox
+    $main.on('click', '.slider-main-item', function () {
+        var idx = parseInt($(this).data('index'), 10);
+        var $link = $('#lb-link-' + idx);
+        if ($link.length) {
+            $link[0].click();
+        }
+    });
+
+    {% endif %}
+
+});
+</script>
+
+</body>
+</html>
