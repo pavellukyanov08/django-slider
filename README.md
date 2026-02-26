@@ -19,7 +19,28 @@
 
 ---
 
-## Установка и запуск
+## Запуск через Docker (Рекомендуется)
+
+Самый быстрый способ запустить проект:
+
+1. Убедитесь, что у вас установлены **Docker** и **Docker Compose**.
+2. Склонируйте репозиторий.
+3. Скопируйте файл `.env.example` в `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+4. Запустите проект:
+   ```bash
+   docker-compose up --build
+   ```
+
+Проект будет доступен по адресу: [http://localhost:8000](http://localhost:8000)
+Админка: [http://localhost:8000/admin/](http://localhost:8000/admin/)
+Логин: `admin` / Пароль: `admin123` (создается автоматически при первом запуске)
+
+---
+
+## Локальный запуск (без Docker)
 
 ### 1. Клонировать репозиторий
 
@@ -38,19 +59,10 @@ source venv/bin/activate
 pip install -r ../req.pip
 ```
 
-### 3. Запуск с MySQL (production)
-
-Создать базу данных и пользователя:
-
-Задать переменные окружения (или `.env`):
+### 3. Запуск с SQLite (для быстрой проверки)
 
 ```bash
-export DB_NAME=slider_db
-export DB_USER=slider_user
-export DB_PASSWORD=slider_pass
-export DB_HOST=127.0.0.1
-export DB_PORT=3306
-
+export USE_SQLITE=1
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: slider_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-slider_db}
+      MYSQL_USER: ${DB_USER:-slider_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-slider_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    ports:
+      - "3305:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  web:
+    build: .
+    container_name: slider_web
+    command: python django_project/manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
